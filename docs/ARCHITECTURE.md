@@ -1,22 +1,8 @@
 # 아키텍처
 
-~~~mermaid
-flowchart LR
-    Viewer[시청 브라우저] --> CDN[CloudFront]
-    Operator[운영 브라우저] --> CDN
-    CDN --> Site[S3 정적 웹]
-    Viewer --> API[API Gateway HTTP API]
-    Operator --> API
-    API --> Lambda[Lambda API]
-    Lambda --> State[S3 비공개 방송 상태]
-    Lambda --> Signed[기간 제한 미디어 URL]
-    GPU[B200 또는 B300 FastH3 워커] --> State
-    GPU --> Bedrock[Bedrock 대사와 시연 계획]
-    GPU --> Model[상주 FastH3 모델]
-    Model --> AV[네이티브 영상과 음성 MP4]
-    AV --> State
-    Viewer --> Signed
-~~~
+![현재 AWS 서비스 구성](architecture/current.ko.png)
+
+[SVG](architecture/current.ko.svg)
 
 ## 웹·API·상태
 

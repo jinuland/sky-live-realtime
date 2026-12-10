@@ -6,6 +6,10 @@ An AI live-shopping demo on AWS. Select a host and product, generate a demonstra
 
 ## Watch the demo
 
+[![Van Gogh explains the product and answers a viewer with audio](docs/media/demo-poster.jpg)](docs/media/live-demo.mp4)
+
+**[▶ Watch/download the MP4 with audio (48 seconds)](docs/media/live-demo.mp4)** — a product presentation followed by a spoken answer to Jimin’s vase-height question.
+
 ### Sell and demonstrate a product
 
 ![Newton demonstrates an apple cutter](docs/media/selling.gif)
@@ -20,7 +24,7 @@ An AI live-shopping demo on AWS. Select a host and product, generate a demonstra
 
 [MP4 screen recording](docs/media/live-demo.mp4) · [Capture notes](docs/media/README.md)
 
-These are real interactions with the existing service. GIFs omit some waiting intervals. The MP4 joins the original recordings at normal speed. Screen recordings are silent; generated clips in the service include native audio. Aijing and Kim Jong-un are excluded from the bundled hosts and capture.
+These are real interactions with the existing service. GIFs omit some waiting intervals. The MP4 is a new continuous screen recording with the original playing clips’ native audio synchronized to their browser playback times. No separate TTS or dubbing was used. Aijing and Kim Jong-un are excluded from the bundled hosts and capture.
 
 ## Features
 
@@ -39,27 +43,39 @@ Existing service: [Viewer](https://live.skycastle4u.com/realtime.html?view=1) ·
 
 An EC2 GPU worker keeps FastH3 resident, reads host/product references and broadcast state from private S3, and uses Bedrock to plan spoken responses. It publishes native A/V clips to S3. The browser loads the CloudFront site, polls the API, and preloads the next MP4.
 
-~~~mermaid
-flowchart LR
-    Web[Viewer and operator] --> CDN[CloudFront and S3 website]
-    Web --> API[API Gateway and Lambda]
-    API --> State[Private S3 broadcast state]
-    GPU[EC2 B200 or B300 FastH3] --> State
-    GPU --> LLM[Bedrock dialogue planning]
-    GPU --> AV[S3 native A/V clips]
-    AV --> Web
-~~~
+![Current AWS service architecture](docs/architecture/current.en.png)
+
+[SVG](docs/architecture/current.en.svg)
 
 The following paths are extension designs; additional service resources and provider adapters are not included in the current template.
 
-| Goal | Extension |
-|---|---|
-| Shared live broadcast | FastH3 → clip buffer → continuous EC2/ECS sender → Amazon IVS → IVS Player; IVS Chat collector submits selected questions |
-| Broadcast scheduling and multiple outputs | Continuous sender → Elemental MediaLive → MediaPackage → CloudFront |
-| Higher-quality ads or shorts | Step Functions → GPU batch generation → S3 candidates → human review/editing → MediaConvert → S3/CloudFront |
-| Kling and Seedance experiments | AWS Marketplace SaaS subscription → server-side provider API adapter → async job → S3/review → finished video or broadcast insertion |
+### Amazon IVS broadcast and viewer questions
+
+![Amazon IVS broadcast and viewer questions](docs/architecture/ivs.en.png)
+
+[SVG](docs/architecture/ivs.en.svg)
+
+### Elemental broadcast scheduling and delivery
+
+![Elemental broadcast scheduling and delivery](docs/architecture/elemental.en.png)
+
+[SVG](docs/architecture/elemental.en.svg)
+
+### Higher-quality FastH3 ads and shorts
+
+![Higher-quality FastH3 ads and shorts](docs/architecture/quality.en.png)
+
+[SVG](docs/architecture/quality.en.svg)
+
+### Kling and Seedance through AWS Marketplace
+
+![Kling and Seedance through AWS Marketplace](docs/architecture/marketplace.en.png)
+
+[SVG](docs/architecture/marketplace.en.svg)
 
 IVS transport latency is separate from dialogue planning, generation, and queue latency. Higher-quality production can vary resolution, references, shots, and candidate count. Marketplace integrations use provider APIs and Secrets Manager credentials. See the [extension guide](docs/EXTENSIONS.en.md) for diagrams and official sources.
+
+Uses [official AWS Architecture Icons](https://aws.amazon.com/architecture/icons/). See [diagram sources and generation](docs/architecture/README.md).
 
 ## Quick start
 

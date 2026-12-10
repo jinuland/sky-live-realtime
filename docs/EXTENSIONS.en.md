@@ -8,20 +8,9 @@ The implemented path generates FastH3 clips on EC2, publishes them to S3, and pl
 
 Keep host/version IDs, reference hashes, verified product facts, purchase links, dialogue, actions, language, dimensions and a job ID with each request. Store original outputs and measured timings, costs and review outcomes so models can be compared on the same brief.
 
-~~~mermaid
-flowchart LR
-    Plan[Host and product content plan] --> Queue[SQS jobs]
-    Queue --> Live[FastH3 live worker]
-    Queue --> Batch[FastH3 batch worker]
-    Queue --> Adapter[Provider API adapter]
-    Adapter --> Vendor[Kling or Seedance]
-    Live --> Store[S3 originals and metadata]
-    Batch --> Store
-    Vendor --> Store
-    Store --> Review[Human A/V review]
-    Review --> Broadcast[Broadcast playlist]
-    Review --> Finished[Ads and shorts]
-~~~
+![Shared content production paths](architecture/content-paths.en.png)
+
+[SVG](architecture/content-paths.en.svg)
 
 SQS is proposed here. The current worker reads S3 control state directly and does not implement a distributed multi-worker lease.
 
@@ -29,18 +18,9 @@ SQS is proposed here. The current worker reads S3 control state directly and doe
 
 Buffer one or two reviewed clips. A separate EC2/ECS process continuously sends normalized H.264/AAC media via RTMPS to an IVS channel. The IVS Player serves a shared stream to viewers. An IVS Chat collector selects one recent question and sends it back to the planner/generator.
 
-~~~mermaid
-flowchart LR
-    GPU[FastH3] --> Buffer[Reviewed clip buffer]
-    Buffer --> Sender[EC2 or ECS continuous sender]
-    Sender -->|RTMPS| IVS[Amazon IVS channel]
-    IVS --> Player[IVS Player]
-    Player --> Chat[IVS Chat]
-    Chat --> Collector[Select a recent question]
-    Collector --> Planner[Bedrock dialogue plan]
-    Planner --> GPU
-    Fallback[Reviewed holding clips] --> Sender
-~~~
+![Amazon IVS broadcast and chat](architecture/ivs.en.png)
+
+[SVG](architecture/ivs.en.svg)
 
 Maintain audio continuity, frame rate, resolution and ordering across clips. Synchronize product links with the playing clip. Prerecorded host introductions can cover transitions; reviewed holding clips can cover late output. A shared stream avoids generating a separate video per viewer.
 
@@ -50,30 +30,17 @@ For RTMP/WHIP ingest into a Real-Time Stage, check supported resolution, codec, 
 
 ## Elemental broadcasting
 
-~~~mermaid
-flowchart LR
-    Clips[Generated playlist] --> Sender[Continuous stream sender]
-    Sender --> Live[Elemental MediaLive]
-    Live --> Package[Elemental MediaPackage]
-    Package --> CDN[CloudFront]
-    CDN --> Devices[Web and mobile]
-~~~
+![Elemental broadcast delivery](architecture/elemental.en.png)
+
+[SVG](architecture/elemental.en.svg)
 
 MediaLive encodes live inputs; MediaPackage packages streams and provides an origin. Choose compatible protocols, output formats, redundancy and DRM for the intended broadcast. AI generation remains an upstream concern. [MediaLive](https://docs.aws.amazon.com/medialive/latest/ug/what-is.html), [MediaPackage](https://docs.aws.amazon.com/mediapackage/latest/userguide/what-is.html).
 
 ## Higher-quality FastH3 production
 
-~~~mermaid
-flowchart LR
-    Brief[Storyboard and references] --> Flow[Step Functions]
-    Flow --> Queue[SQS and GPU batch workers]
-    Queue --> Masters[S3 candidates]
-    Masters --> Review[Human shot selection]
-    Review --> Edit[Editing captions and sound]
-    Edit --> Convert[MediaConvert]
-    Convert --> Outputs[MP4 and adaptive outputs]
-    Outputs --> CDN[S3 and CloudFront]
-~~~
+![Higher-quality video production](architecture/quality.en.png)
+
+[SVG](architecture/quality.en.svg)
 
 Relaxing live deadlines allows higher resolution, product close-ups, more reference views, multiple candidates and edited sequences. Record actual generation dimensions separately from any crop to a final size such as 1080×1080. FastH3's distilled eight-step recipe should not be treated as a generic sampler where more steps automatically improve quality. Follow the supported model recipe and compare actual results.
 
@@ -83,17 +50,9 @@ MediaConvert handles file-based encoding, output ladders, captions and graphics.
 
 On 2026-12-10, official Marketplace listings were verified for KLING AI's Kling AI and BytePlus's Dreamina Seedance 2.0 SaaS offerings. Subscription, credentials, model availability, quotas, data handling and pricing follow provider contracts. Subscribe through Marketplace and integrate the provider API server-side. The repository does not distribute these model weights or implement the adapters. [Kling AI listing](https://aws.amazon.com/marketplace/pp/prodview-6636lqgc4tu2w), [Seedance listing](https://aws.amazon.com/marketplace/pp/prodview-poowfzl5brjcs).
 
-~~~mermaid
-flowchart LR
-    Request[Production request] --> Flow[Step Functions]
-    Flow --> Adapter[Lambda or ECS provider adapter]
-    Secrets[Secrets Manager] --> Adapter
-    Adapter --> API[Kling or Seedance API]
-    API --> Completion[Webhook or status polling]
-    Completion --> Store[S3 original and metadata]
-    Store --> Review[Review and compare]
-    Review --> Output[Ad short or broadcast insertion]
-~~~
+![Marketplace Kling and Seedance integration](architecture/marketplace.en.png)
+
+[SVG](architecture/marketplace.en.svg)
 
 Adapters submit jobs, poll status or validate webhooks, handle cancellation/failure and store results before provider URLs expire. Use job IDs and request hashes to prevent duplicate paid submissions. Fetch credentials from Secrets Manager. Check processing location and data terms with each provider.
 

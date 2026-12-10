@@ -12,6 +12,10 @@
 
 ## 실제 데모
 
+[![고흐의 상품 설명과 댓글 답변 음성이 포함된 MP4](docs/media/demo-poster.jpg)](docs/media/live-demo.mp4)
+
+**[▶ 음성 포함 MP4 보기·다운로드 (48초)](docs/media/live-demo.mp4)** — 고흐의 상품 소개와 지민님의 꽃병 높이 질문에 대한 실제 음성 답변입니다.
+
 ### 상품 판매와 시연
 
 ![뉴턴이 사과 커터를 소개하고 시연하는 실제 화면](docs/media/selling.gif)
@@ -26,7 +30,7 @@
 
 [MP4 화면 녹화 보기·다운로드](docs/media/live-demo.mp4) · [촬영·편집 정보](docs/media/README.md)
 
-기존 운영 데모를 실제 조작한 화면입니다. GIF는 대기 구간 일부를 생략했고, MP4는 세 녹화를 원속도로 이어 붙였습니다. 화면 녹화에는 오디오가 없으며, 라이브에서 생성하는 원본 MP4는 영상과 음성을 함께 포함합니다. 기본 배포 호스트와 촬영 화면에서 아이찡·김정은을 제외했습니다.
+기존 운영 데모를 실제 조작한 화면입니다. GIF는 대기 구간 일부를 생략했습니다. MP4는 새로 녹화한 연속 화면에 실제 재생된 원본 클립의 음성을 재생 시각에 맞춰 포함합니다. 별도 TTS·더빙을 사용하지 않았습니다. 기본 배포 호스트와 촬영 화면에서 아이찡·김정은을 제외했습니다.
 
 [아키텍처](docs/ARCHITECTURE.md) · [AWS 배포](docs/DEPLOYMENT.md) · [운영과 종료](docs/OPERATIONS.md) · [호스트 목록](docs/HOSTS.md) · [검증 범위](docs/VALIDATION.md) · [방송·고품질·Marketplace 확장](docs/EXTENSIONS.md)
 
@@ -36,29 +40,41 @@
 
 현재 버전은 GPU 생성과 웹 배포를 분리합니다. 상주 FastH3 워커가 호스트·상품 사진과 대사를 받아 원본 A/V를 생성하고 S3에 게시합니다. 시청자는 CloudFront 웹에서 API를 조회하고 다음 MP4를 미리 읽어 이어 재생합니다. Bedrock은 상품 진행과 채팅 답변 대사를 준비합니다.
 
-~~~mermaid
-flowchart LR
-    Web[시청 및 운영 화면] --> CDN[CloudFront와 S3 웹]
-    Web --> API[API Gateway와 Lambda]
-    API --> State[S3 방송 상태와 참조]
-    GPU[EC2 B200 또는 B300 FastH3] --> State
-    GPU --> LLM[Bedrock 대사 계획]
-    GPU --> AV[S3 네이티브 A/V 클립]
-    AV --> Web
-~~~
+![현재 AWS 서비스 구성](docs/architecture/current.ko.png)
+
+[SVG](docs/architecture/current.ko.svg)
 
 같은 생성 파이프라인을 다음처럼 확장할 수 있습니다. 아래 경로의 추가 자원과 공급사 어댑터는 설계이며 현재 템플릿에는 포함하지 않습니다.
 
-| 용도 | 아키텍처 |
-|---|---|
-| 다수가 보는 쇼핑 방송 | FastH3 → 재생 버퍼 → EC2/ECS 연속 송출 → Amazon IVS → IVS Player. IVS Chat 질문을 수집해 생성 큐로 전달 |
-| 방송 편성·여러 출력 | 연속 송출 → Elemental MediaLive → MediaPackage → CloudFront |
-| 더 고품질의 광고·쇼츠 | Step Functions → GPU 배치 생성 → S3 후보 → 사람 검수·편집 → MediaConvert → S3/CloudFront |
-| Kling·Seedance 실험 | AWS Marketplace SaaS 구독 → 서버의 공급사 API 어댑터 → 비동기 작업 → S3 보존·검수 → 방송 삽입 또는 완성본 |
+### Amazon IVS 쇼핑 방송과 댓글 응답
+
+![Amazon IVS 쇼핑 방송과 댓글 응답](docs/architecture/ivs.ko.png)
+
+[SVG](docs/architecture/ivs.ko.svg)
+
+### Elemental 방송 편성·여러 출력
+
+![Elemental 방송 편성·여러 출력](docs/architecture/elemental.ko.png)
+
+[SVG](docs/architecture/elemental.ko.svg)
+
+### FastH3 고품질 광고·쇼츠
+
+![FastH3 고품질 광고·쇼츠](docs/architecture/quality.ko.png)
+
+[SVG](docs/architecture/quality.ko.svg)
+
+### AWS Marketplace의 Kling·Seedance
+
+![AWS Marketplace의 Kling·Seedance](docs/architecture/marketplace.ko.png)
+
+[SVG](docs/architecture/marketplace.ko.svg)
 
 IVS는 영상 전달을 담당합니다. 질문에 답할 때의 생성·대기열 시간은 별도로 더해집니다. 고품질 제작에서는 해상도·참조·장면·후보 수를 바꾸고 제품 형태와 음성을 검수합니다. Kling·Seedance는 Marketplace 공급사 API로 연결하며, Secrets Manager에 키를 보관합니다. 모델 가중치나 공급사 어댑터가 이 저장소에 들어 있다는 뜻은 아닙니다.
 
-전체 Mermaid 아키텍처, 공식 서비스 문서, 공급사 링크와 비교 기준은 **[확장 가이드](docs/EXTENSIONS.md)**에서 설명합니다.
+전체 AWS 아이콘 아키텍처, 공식 서비스 문서, 공급사 링크와 비교 기준은 **[확장 가이드](docs/EXTENSIONS.md)**에서 설명합니다.
+
+[AWS 공식 아키텍처 아이콘](https://aws.amazon.com/architecture/icons/)을 사용했습니다. 그림 원본과 생성 방법은 [다이어그램 문서](docs/architecture/README.md)에 있습니다.
 
 ## 구성
 

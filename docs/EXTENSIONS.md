@@ -8,22 +8,9 @@
 
 호스트 ID와 버전, 참조 파일 해시, 상품 사실·구매 링크, 대사·시연 동작, 언어, 출력 크기, 작업 ID를 생성 요청에 보관합니다. 제공 모델이 달라져도 최종 MP4와 입력·시간·비용·검수 결과를 공통 형식으로 남기면 비교와 재사용이 가능합니다.
 
-~~~mermaid
-flowchart LR
-    Plan[호스트와 상품 기반 콘텐츠 계획] --> Queue[SQS 작업 큐]
-    Queue --> Live[FastH3 실시간 워커]
-    Queue --> Batch[FastH3 고품질 배치]
-    Queue --> Provider[공급사 API 어댑터]
-    Provider --> Kling[Kling AI]
-    Provider --> Seedance[Seedance]
-    Live --> Store[S3 결과와 메타데이터]
-    Batch --> Store
-    Kling --> Store
-    Seedance --> Store
-    Store --> Review[실제 영상과 대사 검수]
-    Review --> Broadcast[방송 재생 큐]
-    Review --> VOD[광고와 쇼츠 완성본]
-~~~
+![공통 콘텐츠 제작 경로](architecture/content-paths.ko.png)
+
+[SVG](architecture/content-paths.ko.svg)
 
 이 그림의 SQS와 공통 공급사 어댑터는 확장 설계입니다. 현재 워커는 S3의 선택 상태를 직접 읽으며, 동시 워커의 작업 임대를 제공하지 않습니다.
 
@@ -31,19 +18,9 @@ flowchart LR
 
 생성 영상 1~2개를 미리 확보한 재생 큐를 두고, 별도의 송출 프로세스가 H.264 영상과 AAC 음성을 일정한 규격으로 연속 전송합니다. FFmpeg 또는 방송 소프트웨어가 IVS 채널로 RTMPS를 보냅니다. 시청자는 IVS Player로 같은 방송을 보며, IVS Chat의 WebSocket으로 메시지를 주고받습니다.
 
-~~~mermaid
-flowchart LR
-    GPU[FastH3 생성] --> Buffer[검수된 클립과 재생 버퍼]
-    Buffer --> Sender[EC2 또는 ECS 송출 프로세스]
-    Sender -->|RTMPS| IVS[Amazon IVS 채널]
-    IVS --> Player[IVS Player와 시청자]
-    Player --> Chat[Amazon IVS Chat]
-    Chat --> Collector[채팅 수집과 요청 선택]
-    Collector --> Planner[Bedrock 대사와 시연 계획]
-    Planner --> GPU
-    Buffer --> Holding[대기 영상과 이전 검수 영상]
-    Holding --> Sender
-~~~
+![Amazon IVS 방송과 댓글 응답](architecture/ivs.ko.png)
+
+[SVG](architecture/ivs.ko.svg)
 
 송출 프로세스는 상품·호스트 전환 시 오디오 시계, 프레임률, 해상도, 영상 순서를 유지해야 합니다. 영상이 늦으면 이전 검수 영상이나 대기 구간으로 연결하고, 타임라인과 상품 구매 링크도 재생 중인 콘텐츠에 맞춰 갱신합니다. 호스트별 소개 영상을 미리 만들어 두면 전환 대기를 흡수할 수 있습니다.
 
@@ -57,14 +34,9 @@ IVS Real-Time에 RTMP 또는 WHIP로 전송할 때는 지원 해상도·코덱·
 
 더 복잡한 편성·다양한 출력·방송 운영이 필요하면 생성 큐의 출력을 MediaLive 입력으로 보내 인코딩하고, MediaPackage에서 패키징·원본 스트림 제공을 담당하고, CloudFront로 전달하는 구성을 검토할 수 있습니다.
 
-~~~mermaid
-flowchart LR
-    Queue[생성 클립과 편성 큐] --> Encoder[연속 스트림 송출]
-    Encoder --> Live[Elemental MediaLive]
-    Live --> Package[Elemental MediaPackage]
-    Package --> CDN[CloudFront]
-    CDN --> Devices[웹과 모바일 재생]
-~~~
+![Elemental 방송 편성과 전달](architecture/elemental.ko.png)
+
+[SVG](architecture/elemental.ko.svg)
 
 MediaLive는 라이브 입력을 출력 형식으로 인코딩하며 MediaPackage는 스트림 패키징과 전달 원본을 제공합니다. 정확한 입력 프로토콜과 출력 패키지, 이중화, DRM 요구에 따라 채널 구성을 선택합니다. AI 생성 시간은 이 서비스들 앞의 생성 큐에서 관리합니다. [MediaLive](https://docs.aws.amazon.com/medialive/latest/ug/what-is.html), [MediaPackage](https://docs.aws.amazon.com/mediapackage/latest/userguide/what-is.html)
 
@@ -72,17 +44,9 @@ MediaLive는 라이브 입력을 출력 형식으로 인코딩하며 MediaPackag
 
 라이브 시간 제한을 풀면 같은 호스트·상품 자료로 여러 후보를 생성하고, 실제 제품 형태와 시연이 가장 잘 나온 컷을 골라 완성본을 만들 수 있습니다.
 
-~~~mermaid
-flowchart LR
-    Request[콘티와 장면별 참조] --> Flow[Step Functions 작업 흐름]
-    Flow --> Jobs[SQS와 GPU 배치 워커]
-    Jobs --> Masters[S3 원본과 후보 영상]
-    Masters --> Review[사람 검수와 컷 선택]
-    Review --> Edit[편집과 자막 및 효과음]
-    Edit --> Convert[Elemental MediaConvert]
-    Convert --> Outputs[MP4와 화질별 스트리밍 파일]
-    Outputs --> CDN[S3와 CloudFront]
-~~~
+![고품질 영상 제작](architecture/quality.ko.png)
+
+[SVG](architecture/quality.ko.svg)
 
 고품질 실험은 출력 해상도, 제품 참조 사진, 얼굴/제품 클로즈업, 장면 구성, 후보 수를 조정합니다. 1080 정사각형 같은 출력은 모델의 정렬 크기로 생성한 뒤 가장자리를 잘라 맞출 수 있으며, 실제 생성 크기와 최종 파일 크기를 함께 기록합니다.
 
@@ -94,17 +58,9 @@ MediaConvert는 파일 기반 인코딩·화질별 출력·자막·그래픽 등
 
 2026-12-10 공식 AWS Marketplace에서 KLING AI의 Kling AI와 BytePlus의 Dreamina Seedance 2.0 SaaS 상품을 확인했습니다. 계약·사용량·제공 모델·입력 형식과 API 자격 증명은 공급사 조건에 맞춰 연결해야 합니다. Marketplace 구독은 공급사 API 이용 경로이며, 이 저장소에 해당 모델 가중치가 포함되는 방식은 아닙니다. [Kling AI 상품](https://aws.amazon.com/marketplace/pp/prodview-6636lqgc4tu2w), [Seedance 상품](https://aws.amazon.com/marketplace/pp/prodview-poowfzl5brjcs)
 
-~~~mermaid
-flowchart LR
-    User[제작 요청] --> Flow[Step Functions]
-    Flow --> Submit[Lambda 또는 ECS 공급사 어댑터]
-    Secret[Secrets Manager] --> Submit
-    Submit --> Vendor[Kling 또는 Seedance API]
-    Vendor --> Status[Webhook 또는 상태 조회]
-    Status --> Results[S3 원본과 메타데이터]
-    Results --> Review[검수와 모델 비교]
-    Review --> Output[쇼츠와 광고 또는 방송 삽입]
-~~~
+![Marketplace Kling·Seedance 연결](architecture/marketplace.ko.png)
+
+[SVG](architecture/marketplace.ko.svg)
 
 어댑터는 작업 제출, 상태 조회/webhook, 실패·취소 처리, 결과 저장을 맡습니다. 작업 ID와 요청 해시로 중복 유료 요청을 제어하고, 키는 Secrets Manager에서 서버가 읽습니다. 공급사 결과 URL의 만료 전에 S3로 보관하며, 공급사의 처리 리전과 데이터 조건도 계약에 맞춰 확인합니다.
 
