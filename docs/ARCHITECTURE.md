@@ -65,3 +65,7 @@ Amazon 상세 URL의 메타데이터를 미리 읽거나 다른 HTTPS 상세페�
 웹 배포는 GPU를 만들지 않습니다. scripts/gpu.py start가 별도 리전의 기본 VPC에서 Spot 인스턴스 한 대를 요청합니다. 보안 그룹에는 인바운드 규칙이 없습니다.
 
 GPU 기동 후 4시간 종료가 기본 설정입니다. 게스트 종료와 독립 AWS Scheduler 예약을 사용합니다. Spot 회수·기한 종료 뒤 자동으로 재생성하는 Fleet은 이 배포 도구에 포함하지 않습니다. stop은 인스턴스를 종료하고 방송 상태를 중지합니다. S3·CloudFront·Lambda 등 웹 자원은 유지됩니다.
+
+## 추가 송출·제작 아키텍처
+
+IVS·IVS Chat, Elemental 방송, 고품질 배치, Marketplace Kling·Seedance의 서비스 연결과 구현 범위는 [확장 가이드](EXTENSIONS.md)에 설명합니다.

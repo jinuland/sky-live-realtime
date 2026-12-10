@@ -1,5 +1,7 @@
 # Sky Live Realtime
 
+**한국어** · [English](README.en.md)
+
 상품을 고르면 AI 호스트가 시연 영상을 만들고, 시청자 채팅 하나를 골라 다음 영상에서 답하는 라이브 쇼핑 데모입니다. FastH3가 영상과 음성을 함께 생성합니다.
 
 - 시청 화면과 운영 화면을 분리합니다.
@@ -8,9 +10,55 @@
 - 새 AWS 계정에 CloudFormation으로 웹·API·저장소를 배포합니다. GPU는 별도 명령으로 시작합니다.
 - 기본 호스트 18명의 이미지·프로필과 등록된 음성 참조를 포함합니다. 배포하면 호스트 선택 목록에 자동 등록됩니다.
 
-[아키텍처](docs/ARCHITECTURE.md) · [AWS 배포](docs/DEPLOYMENT.md) · [운영과 종료](docs/OPERATIONS.md) · [호스트 목록](docs/HOSTS.md) · [검증 범위](docs/VALIDATION.md)
+## 실제 데모
+
+### 상품 판매와 시연
+
+![뉴턴이 사과 커터를 소개하고 시연하는 실제 화면](docs/media/selling.gif)
+
+### 호스트·판매 상품 변경
+
+![뉴턴에서 고흐로 바꾸고 꽃병을 선택하는 실제 화면](docs/media/switching.gif)
+
+### 시청자 댓글에 답변
+
+![해바라기 포함 여부를 묻는 지민님의 질문에 고흐가 답하는 실제 화면](docs/media/chat.gif)
+
+[MP4 화면 녹화 보기·다운로드](docs/media/live-demo.mp4) · [촬영·편집 정보](docs/media/README.md)
+
+기존 운영 데모를 실제 조작한 화면입니다. GIF는 대기 구간 일부를 생략했고, MP4는 세 녹화를 원속도로 이어 붙였습니다. 화면 녹화에는 오디오가 없으며, 라이브에서 생성하는 원본 MP4는 영상과 음성을 함께 포함합니다. 기본 배포 호스트와 촬영 화면에서 아이찡·김정은을 제외했습니다.
+
+[아키텍처](docs/ARCHITECTURE.md) · [AWS 배포](docs/DEPLOYMENT.md) · [운영과 종료](docs/OPERATIONS.md) · [호스트 목록](docs/HOSTS.md) · [검증 범위](docs/VALIDATION.md) · [방송·고품질·Marketplace 확장](docs/EXTENSIONS.md)
 
 기존 운영 데모는 [시청 화면](https://live.skycastle4u.com/realtime.html?view=1)과 [운영 화면](https://live.skycastle4u.com/realtime-controller.html)에서 볼 수 있습니다. 이 저장소를 배포하면 별도 주소와 별도 AWS 자원이 만들어집니다.
+
+## AWS에서 AI 라이브 호스트를 서빙하는 방법
+
+현재 버전은 GPU 생성과 웹 배포를 분리합니다. 상주 FastH3 워커가 호스트·상품 사진과 대사를 받아 원본 A/V를 생성하고 S3에 게시합니다. 시청자는 CloudFront 웹에서 API를 조회하고 다음 MP4를 미리 읽어 이어 재생합니다. Bedrock은 상품 진행과 채팅 답변 대사를 준비합니다.
+
+~~~mermaid
+flowchart LR
+    Web[시청 및 운영 화면] --> CDN[CloudFront와 S3 웹]
+    Web --> API[API Gateway와 Lambda]
+    API --> State[S3 방송 상태와 참조]
+    GPU[EC2 B200 또는 B300 FastH3] --> State
+    GPU --> LLM[Bedrock 대사 계획]
+    GPU --> AV[S3 네이티브 A/V 클립]
+    AV --> Web
+~~~
+
+같은 생성 파이프라인을 다음처럼 확장할 수 있습니다. 아래 경로의 추가 자원과 공급사 어댑터는 설계이며 현재 템플릿에는 포함하지 않습니다.
+
+| 용도 | 아키텍처 |
+|---|---|
+| 다수가 보는 쇼핑 방송 | FastH3 → 재생 버퍼 → EC2/ECS 연속 송출 → Amazon IVS → IVS Player. IVS Chat 질문을 수집해 생성 큐로 전달 |
+| 방송 편성·여러 출력 | 연속 송출 → Elemental MediaLive → MediaPackage → CloudFront |
+| 더 고품질의 광고·쇼츠 | Step Functions → GPU 배치 생성 → S3 후보 → 사람 검수·편집 → MediaConvert → S3/CloudFront |
+| Kling·Seedance 실험 | AWS Marketplace SaaS 구독 → 서버의 공급사 API 어댑터 → 비동기 작업 → S3 보존·검수 → 방송 삽입 또는 완성본 |
+
+IVS는 영상 전달을 담당합니다. 질문에 답할 때의 생성·대기열 시간은 별도로 더해집니다. 고품질 제작에서는 해상도·참조·장면·후보 수를 바꾸고 제품 형태와 음성을 검수합니다. Kling·Seedance는 Marketplace 공급사 API로 연결하며, Secrets Manager에 키를 보관합니다. 모델 가중치나 공급사 어댑터가 이 저장소에 들어 있다는 뜻은 아닙니다.
+
+전체 Mermaid 아키텍처, 공식 서비스 문서, 공급사 링크와 비교 기준은 **[확장 가이드](docs/EXTENSIONS.md)**에서 설명합니다.
 
 ## 구성
 
@@ -36,7 +84,7 @@ pip install -r requirements.txt
 aws sso login --profile my-aws
 
 python scripts/deploy.py --profile my-aws --region us-east-1 --stack sky-live-demo
-python scripts/operator.py --stack sky-live-demo
+python scripts/open_controller.py --stack sky-live-demo
 ~~~
 
 웹 배포가 끝나면 18명 호스트를 선택할 수 있습니다. 먼저 운영 화면에서 상품 이름·확인된 설명·실제 상품 사진·구매 링크를 추가하거나, [배포 문서](docs/DEPLOYMENT.md)의 명령으로 예제 상품을 등록하세요.
@@ -62,7 +110,7 @@ max-hours는 게스트 종료와 AWS Scheduler 종료 예약에 함께 적용됩
 
 ## 접근 방식
 
-시청과 채팅은 공개입니다. 상품 추가·호스트 변경·방송 시작·중지는 운영자 토큰을 사용합니다. 새 배포는 PUBLIC_CONTROLLER=0으로 시작합니다. 운영자 토큰은 로컬 .runtime/STACK/operator-token에 0600 권한으로 저장되며 Git에서 제외됩니다. scripts/operator.py로 이 브라우저를 연결합니다.
+시청과 채팅은 공개입니다. 상품 추가·호스트 변경·방송 시작·중지는 운영자 토큰을 사용합니다. 새 배포는 PUBLIC_CONTROLLER=0으로 시작합니다. 운영자 토큰은 로컬 .runtime/STACK/operator-token에 0600 권한으로 저장되며 Git에서 제외됩니다. scripts/open_controller.py로 이 브라우저를 연결합니다.
 
 기본 구조는 한 방송 상태를 공유합니다. 여러 시청자가 같은 방송과 채팅을 봅니다. 방문자별 독립 방송이나 결제·주문 처리는 별도 구현이 필요합니다.
 

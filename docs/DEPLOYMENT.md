@@ -26,7 +26,7 @@ CloudFormation은 정적 웹 S3·CloudFront, 비공개 상태 버킷, HTTP API·
 배포 기록과 운영자 토큰은 .runtime/sky-live-demo/에 저장됩니다.
 
 ~~~bash
-python scripts/operator.py --stack sky-live-demo
+python scripts/open_controller.py --stack sky-live-demo
 ~~~
 
 스크립트가 토큰을 담은 URL fragment로 운영 화면을 엽니다. 화면은 fragment를 URL에서 지우고 현재 브라우저 localStorage에 보관합니다. 다른 브라우저는 해당 브라우저에서 연결해야 운영할 수 있습니다. 시청 주소는 토큰 없이 공유할 수 있습니다.

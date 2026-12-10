@@ -15,3 +15,6 @@ web/realtime-config.js
 .DS_Store
 !assets/hosts/
 !assets/hosts/*.wav
+
+.playwright-cli/
+!docs/media/live-demo.mp4
