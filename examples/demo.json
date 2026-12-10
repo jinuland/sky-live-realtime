@@ -1,0 +1,21 @@
+{
+  "host": {
+    "id": "demo-host",
+    "name": "AI 리뷰 호스트",
+    "kind": "human",
+    "description": "밝고 장난스러운 성인 쇼핑 호스트",
+    "dialogueStyle": "짧고 자연스러운 한국어 구어체. 상품을 실제로 보여주며 이야기합니다.",
+    "voiceStyle": "Natural conversational adult Korean presenter voice.",
+    "defaultScene": "A bright indoor creator studio with a small demonstration table.",
+    "cameraDirection": "Fixed centered medium shot with both hands visible."
+  },
+  "product": {
+    "id": "demo-product",
+    "name": "데모 상품",
+    "facts": ["실제 상품에 대해 확인한 특징으로 바꿔 주세요."],
+    "checks": ["가격과 옵션은 구매 페이지에서 확인하세요."],
+    "purchaseUrl": "https://example.com/product",
+    "affiliateConfirmed": false,
+    "visualAppearance": "Describe the exact shape, materials and color visible in the supplied photographs."
+  }
+}

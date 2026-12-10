@@ -1,0 +1,17 @@
+.venv/
+.runtime/
+.env
+.env.*
+!.env.example
+__pycache__/
+*.py[cod]
+node_modules/
+output/
+*.mp4
+*.wav
+*.safetensors
+web/realtime-config.js
+*.log
+.DS_Store
+!assets/hosts/
+!assets/hosts/*.wav
