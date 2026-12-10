@@ -10,9 +10,9 @@
 
 화면 녹화 도구가 오디오를 직접 수집하지 않아, 브라우저의 실제 원본 MP4 주소·재생 위치·재생/정지 시각을 50ms 간격으로 로컬 기록했습니다. 녹화 화면의 시각 기준에 맞춰 해당 원본 클립의 네이티브 음성만 배치하고 AAC로 인코딩했습니다. 별도 TTS·더빙·음성 교체는 없습니다. 원본 URL과 임시 서명은 Git에 넣지 않았습니다. 화면 모서리의 동기화용 시계만 최종 영상에서 가렸습니다. 화면 하단 자막과 채팅 답변으로 응답 내용을 볼 수 있습니다.
 
-촬영 시 브라우저 페이지 배율을 82%로 조정했고, 배포 제외 대상인 아이찡·김정은의 선택 카드는 촬영 브라우저의 CSS로 숨겼습니다. 호스트와 상품을 실제로 선택하고 실제 질문을 전송했습니다. GIF는 화면 바깥 여백을 자르고 축소했으며 장면 내 재생 속도를 변경하지 않았습니다. 생성 대기 시간을 GIF 길이로 평가하지 마세요.
+촬영 시 브라우저 페이지 배율을 82%로 조정했습니다. 호스트와 상품을 실제로 선택하고 실제 질문을 전송했습니다. GIF는 화면 바깥 여백을 자르고 축소했으며 장면 내 재생 속도를 변경하지 않았습니다. 생성 대기 시간을 GIF 길이로 평가하지 마세요.
 
-Recorded from the existing live service, not a newly provisioned stack. The GIFs omit some waiting intervals and crop page margins; playback speed within each segment is unchanged. The replacement MP4 is a 48.134-second continuous recording, including waits. Native audio from the actual playing source clips is synchronized using browser playback times sampled every 50ms. No TTS, dubbing or replacement voice was used; temporary source URLs remain untracked. A technical synchronization clock in a blank corner is masked in the final video. Aijing and Kim Jong-un cards were hidden in the capture browser and their assets are excluded from the deployment bundle.
+Recorded from the existing live service, not a newly provisioned stack. The GIFs omit some waiting intervals and crop page margins; playback speed within each segment is unchanged. The replacement MP4 is a 48.134-second continuous recording, including waits. Native audio from the actual playing source clips is synchronized using browser playback times sampled every 50ms. No TTS, dubbing or replacement voice was used; temporary source URLs remain untracked. A technical synchronization clock in a blank corner is masked in the final video.
 
 ## 음성 검증 / Audio validation
 

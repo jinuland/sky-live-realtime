@@ -30,7 +30,7 @@
 
 [MP4 화면 녹화 보기·다운로드](docs/media/live-demo.mp4) · [촬영·편집 정보](docs/media/README.md)
 
-기존 운영 데모를 실제 조작한 화면입니다. GIF는 대기 구간 일부를 생략했습니다. MP4는 새로 녹화한 연속 화면에 실제 재생된 원본 클립의 음성을 재생 시각에 맞춰 포함합니다. 별도 TTS·더빙을 사용하지 않았습니다. 기본 배포 호스트와 촬영 화면에서 아이찡·김정은을 제외했습니다.
+기존 운영 데모를 실제 조작한 화면입니다. GIF는 대기 구간 일부를 생략했습니다. MP4는 새로 녹화한 연속 화면에 실제 재생된 원본 클립의 음성을 재생 시각에 맞춰 포함합니다. 별도 TTS·더빙을 사용하지 않았습니다.
 
 [아키텍처](docs/ARCHITECTURE.md) · [AWS 배포](docs/DEPLOYMENT.md) · [운영과 종료](docs/OPERATIONS.md) · [호스트 목록](docs/HOSTS.md) · [검증 범위](docs/VALIDATION.md) · [방송·고품질·Marketplace 확장](docs/EXTENSIONS.md)
 

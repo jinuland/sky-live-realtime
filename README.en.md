@@ -24,7 +24,7 @@ An AI live-shopping demo on AWS. Select a host and product, generate a demonstra
 
 [MP4 screen recording](docs/media/live-demo.mp4) · [Capture notes](docs/media/README.md)
 
-These are real interactions with the existing service. GIFs omit some waiting intervals. The MP4 is a new continuous screen recording with the original playing clips’ native audio synchronized to their browser playback times. No separate TTS or dubbing was used. Aijing and Kim Jong-un are excluded from the bundled hosts and capture.
+These are real interactions with the existing service. GIFs omit some waiting intervals. The MP4 is a new continuous screen recording with the original playing clips’ native audio synchronized to their browser playback times. No separate TTS or dubbing was used.
 
 ## Features
 
