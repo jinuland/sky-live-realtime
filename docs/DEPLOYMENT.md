@@ -86,7 +86,14 @@ python scripts/gpu.py stop --stack sky-live-demo --region us-west-2
 python scripts/gpu.py status --stack sky-live-demo --region us-west-2
 ~~~
 
-EC2의 terminated를 확인해야 종료가 완료된 것입니다. GPU가 끝나도 S3와 웹 비용은 남을 수 있습니다. [운영 문서](OPERATIONS.md)에 전체 정리 방법이 있습니다.
+EC2의 terminated를 확인해야 종료가 완료된 것입니다. GPU가 끝나도 S3와 웹 비용은 남을 수 있습니다. 전체 제거는 다음 명령을 사용합니다. --delete-data는 모든 버전의 데이터까지 영구 삭제하므로 먼저 필요한 파일을 백업하세요.
+
+~~~bash
+python scripts/destroy.py --stack sky-live-demo --gpu-region us-west-2 --dry-run
+python scripts/destroy.py --stack sky-live-demo --gpu-region us-west-2 --delete-data
+~~~
+
+삭제 순서와 재개 방법은 [운영 문서](OPERATIONS.md)에 있습니다.
 
 ## 공개 운영 화면
 

@@ -28,6 +28,7 @@ resources = {
  "ApiRole": {"Type":"AWS::IAM::Role","Properties":{"AssumeRolePolicyDocument":trust("lambda.amazonaws.com"),"Policies":[{"PolicyName":"api-state","PolicyDocument":{
   "Version":"2012-10-17","Statement":[
    {"Effect":"Allow","Action":["s3:GetObject","s3:PutObject"],"Resource":sub("${StateBucket.Arn}/live-studio/*")},
+   {"Effect":"Allow","Action":["s3:ListBucket"],"Resource":att("StateBucket","Arn")},
    {"Effect":"Allow","Action":["logs:CreateLogGroup","logs:CreateLogStream","logs:PutLogEvents"],"Resource":sub("arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:*")} ]}}]}},
  "ApiFunction": {"Type":"AWS::Lambda::Function","Properties":{"Runtime":"python3.12","Handler":"api.handler","Role":att("ApiRole","Arn"),"MemorySize":256,"Timeout":30,"ReservedConcurrentExecutions":3,
   "Code":{"ZipFile":"def handler(event, context):\n    return {'statusCode':503,'body':'Run scripts/deploy.py to install the API'}"},
@@ -41,6 +42,7 @@ resources = {
  "GpuRole": {"Type":"AWS::IAM::Role","Properties":{"AssumeRolePolicyDocument":trust("ec2.amazonaws.com"),"ManagedPolicyArns":[sub("arn:${AWS::Partition}:iam::aws:policy/AmazonSSMManagedInstanceCore")],
   "Policies":[{"PolicyName":"worker-state","PolicyDocument":{"Version":"2012-10-17","Statement":[
    {"Effect":"Allow","Action":["s3:GetObject","s3:PutObject","s3:AbortMultipartUpload"],"Resource":sub("${StateBucket.Arn}/live-studio/*")},
+   {"Effect":"Allow","Action":["s3:ListBucket"],"Resource":att("StateBucket","Arn")},
    {"Effect":"Allow","Action":["bedrock:InvokeModel"],"Resource":[sub("arn:${AWS::Partition}:bedrock:*::foundation-model/*"),sub("arn:${AWS::Partition}:bedrock:*:${AWS::AccountId}:inference-profile/*")]}]}}]}},
  "GpuProfile": {"Type":"AWS::IAM::InstanceProfile","Properties":{"Roles":[ref("GpuRole")]}},
 }

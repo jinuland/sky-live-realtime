@@ -200,6 +200,18 @@
                 {
                   "Effect": "Allow",
                   "Action": [
+                    "s3:ListBucket"
+                  ],
+                  "Resource": {
+                    "Fn::GetAtt": [
+                      "StateBucket",
+                      "Arn"
+                    ]
+                  }
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
                     "logs:CreateLogGroup",
                     "logs:CreateLogStream",
                     "logs:PutLogEvents"
@@ -365,6 +377,18 @@
                   ],
                   "Resource": {
                     "Fn::Sub": "${StateBucket.Arn}/live-studio/*"
+                  }
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "s3:ListBucket"
+                  ],
+                  "Resource": {
+                    "Fn::GetAtt": [
+                      "StateBucket",
+                      "Arn"
+                    ]
                   }
                 },
                 {

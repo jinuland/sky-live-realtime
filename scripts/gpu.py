@@ -103,7 +103,7 @@ def main():
         raise SystemExit("--max-hours must be 1..24")
     vpc=ec.describe_vpcs(Filters=[{"Name":"is-default","Values":["true"]}])["Vpcs"][0]["VpcId"]
     groups=ec.describe_security_groups(Filters=[{"Name":"group-name","Values":[args.stack+"-gpu"]},{"Name":"vpc-id","Values":[vpc]}])["SecurityGroups"]
-    group=groups[0]["GroupId"] if groups else ec.create_security_group(GroupName=args.stack+"-gpu",Description="SSM only, no inbound ports",VpcId=vpc)["GroupId"]
+    group=groups[0]["GroupId"] if groups else ec.create_security_group(GroupName=args.stack+"-gpu",Description="SSM only, no inbound ports",VpcId=vpc,TagSpecifications=[{"ResourceType":"security-group","Tags":tags}])["GroupId"]
     assert not ec.describe_security_groups(GroupIds=[group])["SecurityGroups"][0]["IpPermissions"],"GPU security group has inbound rules"
     images=ec.describe_images(Owners=["amazon"],Filters=[{"Name":"name","Values":["Deep Learning Base OSS Nvidia Driver GPU AMI (Ubuntu 24.04)*"]},
         {"Name":"state","Values":["available"]},{"Name":"architecture","Values":["x86_64"]}])["Images"]
@@ -134,7 +134,7 @@ systemd-run --unit=sky-live-bootstrap /bin/bash /opt/sky-gpu/bootstrap.sh
         InstanceMarketOptions={"MarketType":"spot","SpotOptions":{"SpotInstanceType":"one-time","InstanceInterruptionBehavior":"terminate"}},
         BlockDeviceMappings=[{"DeviceName":image["RootDeviceName"],"Ebs":{"VolumeSize":500,"VolumeType":"gp3","Encrypted":True,"DeleteOnTermination":True}}],
         TagSpecifications=[{"ResourceType":kind,"Tags":tags} for kind in ("instance","volume")])["Instances"][0]
-    result={"instance":instance["InstanceId"],"region":args.region,"type":args.instance_type,"maxHours":args.max_hours,"market":"spot"}
+    result={"instance":instance["InstanceId"],"region":args.region,"type":args.instance_type,"maxHours":args.max_hours,"market":"spot","securityGroup":group}
     gpu_path.write_text(json.dumps(result,indent=2))
     try:
         result["shutdown"]=install_shutdown(session,instance["InstanceId"],args.region,args.max_hours,args.stack)

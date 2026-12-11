@@ -99,13 +99,15 @@ python scripts/gpu.py status --stack sky-live-demo --region us-west-2
 python scripts/gpu.py stop --stack sky-live-demo --region us-west-2
 ~~~
 
+For complete teardown, run python scripts/destroy.py --stack sky-live-demo --gpu-region us-west-2 --delete-data after reviewing --dry-run. This permanently deletes all retained bucket versions. Omit --delete-data to keep those buckets. See [operations](docs/OPERATIONS.md).
+
 GPU setup includes model downloads and kernel compilation. The default four-hour limit uses both guest shutdown and an independent AWS Scheduler termination. Root disks are deleted on termination. The operator token is stored locally under .runtime with mode 0600 and excluded from Git. Public controls are disabled by default. This implementation has one shared broadcast per stack.
 
 ## Performance and validation limits
 
 In the existing B300 eight-GPU service on 2026-12-10, warm product clips at 384×672, 24fps, 362 frames (about 15.084 seconds) took approximately 14–16 seconds to publish; a tested chat response took about 19 seconds. First startup is much slower. Publication and browser playback readiness are separate measurements; this is not a 15-second SLA.
 
-The package passes 108 unit/regression tests, syntax checks, CloudFormation template validation, bundled-media hashes/decoding and a mock S3 host installation. Full deployment of a separate new stack with these scripts has not been executed. See [validation scope](docs/VALIDATION.md).
+The package passes 117 unit/regression tests plus syntax and media checks. On 2026-12-11 an independent stack was actually deployed, produced native A/V on eight B300 GPUs, and played the preserved clips in a public browser. An optional-object S3 permission issue was found and fixed. See the [deployment validation report](docs/DEPLOYMENT-VALIDATION.en.md) for measurements, teardown and coverage limits. This was an isolated stack in an existing personal account, not a guarantee for every new account.
 
 ~~~bash
 PYTHONPATH=api:worker:tests python -m unittest discover -s tests -v

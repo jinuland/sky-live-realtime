@@ -19,6 +19,14 @@ def deploy(profile, region, stack):
     account = session.client("sts").get_caller_identity()["Account"]
     local = ROOT/".runtime"/stack
     local.mkdir(parents=True, exist_ok=True, mode=0o700)
+    record_path = local/"deployment.json"
+    if record_path.exists():
+        prior = json.loads(record_path.read_text())
+        if any(prior.get(key) != value for key,value in (("account",account),("region",region),("stack",stack))):
+            raise RuntimeError("Local deployment belongs to another account or region; use a different stack name")
+    else:
+        # Preserve ownership even if CloudFormation creation fails before outputs exist.
+        record_path.write_text(json.dumps(dict(profile=profile,region=region,account=account,stack=stack),indent=2))
     token_path = local/"operator-token"
     token = token_path.read_text().strip() if token_path.exists() else secrets.token_urlsafe(32)
     token_path.write_text(token)
@@ -58,7 +66,7 @@ def deploy(profile, region, stack):
     defaults = {
         "control.json":{"enabled":False,"messages":[],"playedSeq":0,"epoch":"initial"},
         "runtime.json":{"online":False,"phase":"stopped","clips":[],"messages":[],"seq":0,"updatedAt":time.time()},
-        "hosts.json":{"hosts":[]}, "catalog.json":{"products":[]},
+        "hosts.json":{"hosts":[]}, "catalog.json":{"products":[]}, "host-intros.json":{},
         "prompt-config.json":{"model":"global.amazon.nova-2-lite-v1:0","mode":"fast","videoPreset":"fast-384","width":384,"height":672}
     }
     for name,value in defaults.items():
